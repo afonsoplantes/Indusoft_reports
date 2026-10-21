@@ -23,8 +23,8 @@ print("############ RELATORIO DIARIO ##############")
 print("############################################")
 
 #data_inicial = input("Entre a data de importação Inicial (Exemplo 01-01-2022): ")
-data_inicial = '10-12-2023'
-data_final = data_importacao
+data_inicial = '01-08-2026'
+data_final = '21-10-2026'
 
 print("############################################")
 print("############ INICIA RELATORIO ##############")
@@ -47,7 +47,7 @@ work_path = Gerador.work_path_location()
 generator_path = Gerador.new_data_path()
 
 Dados_Gerador = Indusoft_data(work_path, generator_path)
-Dados_Gerador.set_labels(["K1Q1_PAP","K2Q1_PAP","K3Q1_PAP","K4Q1_PAP","K5Q1_PAP","K6Q1_PAP","K7Q1_PAP","K8Q1_PAP","K9Q1_PAP"])
+Dados_Gerador.set_labels(["K2Q1_PA","K3Q1_PA","K4Q1_PA","K5Q1_PA","K6Q1_PA","K7Q1_PA","K8Q1_PA","K9Q1_PA"])
 
 lista_data = gerar_lista_datas(data_inicial, data_final)
 
@@ -61,10 +61,8 @@ for data_importacao in lista_data:
 
     Maximos_do_dia = Dados_Gerador.get_database_max(data_importacao, False)
     demandas.append(Maximos_do_dia)
+    export_lists_csv(data_importacao, Maximos_do_dia, export_path=export_path) #exporta varios arquivo
 
-
-
-export_lists_csv(data_importacao, demandas, export_path=export_path)
 
 print("############################################")
 print("############ RELATORIO PRONTO ##############")

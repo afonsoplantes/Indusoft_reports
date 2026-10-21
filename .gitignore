@@ -155,3 +155,5 @@ src/class_dataProcess.py
 src/main.py
 
 avulso/
+test_dataset/
+exports/

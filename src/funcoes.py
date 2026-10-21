@@ -54,7 +54,7 @@ def export_lists_csv(data_importacao, serie_valores, export_path):
    mes = data_importacao[3:5]
    dia = data_importacao[0:2]
 
-   fields = ['DATA (kva)','Diesel (kva)','Turbogerador (kva)','Concessionaria (kva)','Caldeira (kva)','ETE (kva)','Fermentacao (kva)','Secador (kva)','Destilaria (kva)','Industria (kva)']
+   fields = ['DATA (kva)','Turbogerador (kva)','Concessionaria (kva)','Caldeira (kva)','ETE (kva)','Fermentacao (kva)','Secador (kva)','Destilaria (kva)','Industria (kva)']
    rows = ['{}-{}-20{}'.format(dia,mes,ano)]
 
    for valor in serie_valores:
@@ -67,23 +67,7 @@ def export_lists_csv(data_importacao, serie_valores, export_path):
 
    print(dados)
 
-   export_path = os.path.join(export_path,f'safras20{ano}')
-   try:
-      os.mkdir(export_path)
-   except:
-      print(f"Caminho de Exportação: {export_path}")
-
-   export_path = os.path.join(export_path, 'relatorio_demanda')
-   try:
-      os.mkdir(export_path)
-   except:
-      print(f"Caminho de Exportação: {export_path}")
-
-   export_path = os.path.join(export_path, mes)
-   try:
-      os.mkdir(export_path)
-   except:
-      print(f'Data de Exportação: {data_importacao}')
+   export_path = export_path
    
    file_name = f'20{ano}-{mes}-{dia}.csv'
 

@@ -13,15 +13,15 @@ data_importacao = 15-05-2023
 
 '''
 
-main_path = 'C:\\Users\\afons\\Desktop\\Github\\Indusoft_reports'
-export_path = 'S:\\99 - USINA\ELETRICA\\08-COGERACAO\\Relatorios de cogeracao\\'
+main_path = 'C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports'
+export_path = 'C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports\\exports'
 #export_path = 'C:\\Users\\afons\\Safras armazem gerais\FILECLOUD - 99 - USINA\\ELETRICA\\08-COGERACAO\\Relatorios de cogeracao\\'
 #export_path = os.path.join(main_path,'testes')
 
 # Testes
 #export_path = os.getcwd()
 
-hst_gerador =  "Y:\\Hst"
+hst_gerador = "Z:\\Hst"
 hst_caldeira =  "Z:\\Hst"
 hst_destilaria =  "X:\\HST"
 hst_ete = "C:\\Users\\afons\\Desktop\\Github\\Indusoft_reports\\test_dataset\\ete"
@@ -33,7 +33,7 @@ hst_avulso = hst_gerador
 
 print(hst_caldeira)
 
-hst2txt_exe_path = "C:\\Users\\afons\\Desktop\\Github\\Indusoft_reports\\HST2TXT.exe"
+hst2txt_exe_path = "C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports\\HST2TXT.exe"
 
 data_hoje = datetime.today()
 data_ontem = data_hoje - timedelta(1)
