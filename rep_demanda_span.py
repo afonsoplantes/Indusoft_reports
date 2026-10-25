@@ -23,8 +23,8 @@ print("############ RELATORIO DIARIO ##############")
 print("############################################")
 
 #data_inicial = input("Entre a data de importação Inicial (Exemplo 01-01-2022): ")
-data_inicial = '01-08-2026'
-data_final = '21-10-2026'
+data_inicial = '01-12-2023'
+data_final = '04-12-2023'
 
 print("############################################")
 print("############ INICIA RELATORIO ##############")
@@ -46,6 +46,7 @@ Gerador.extract_hst_file_to_txt()
 work_path = Gerador.work_path_location()
 generator_path = Gerador.new_data_path()
 
+
 Dados_Gerador = Indusoft_data(work_path, generator_path)
 Dados_Gerador.set_labels(["K2Q1_PA","K3Q1_PA","K4Q1_PA","K5Q1_PA","K6Q1_PA","K7Q1_PA","K8Q1_PA","K9Q1_PA"])
 
@@ -53,16 +54,28 @@ lista_data = gerar_lista_datas(data_inicial, data_final)
 
 demandas = []
 for data_importacao in lista_data:
-
-    if Dados_Gerador.verifica_arquivos(data_importacao):
-        print(f'Arquivos do dia {data_importacao} existentes!')
-    else:
+    if not Dados_Gerador.verifica_arquivos(data_importacao):
         continue
 
     Maximos_do_dia = Dados_Gerador.get_database_max(data_importacao, False)
-    demandas.append(Maximos_do_dia)
-    export_lists_csv(data_importacao, Maximos_do_dia, export_path=export_path) #exporta varios arquivo
+    demandas.append([data_importacao, *Maximos_do_dia.tolist()])
 
+
+# Export to CSV
+
+campos = [
+    'DATA', 'Turbogerador (kva)', 'Concessionaria (kva)',
+    'Caldeira (kva)', 'ETE (kva)', 'Fermentacao (kva)',
+    'Secador (kva)', 'Destilaria (kva)', 'Industria (kva)'
+]
+relatorio = pd.DataFrame(demandas, columns=campos)
+os.makedirs(export_path, exist_ok=True)
+relatorio.to_csv(
+    os.path.join(export_path, 'relatorio.csv'),
+    sep='\t',
+    index=False,
+    decimal='.'
+)
 
 print("############################################")
 print("############ RELATORIO PRONTO ##############")

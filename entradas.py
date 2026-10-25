@@ -22,6 +22,7 @@ export_path = 'C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports\\exports'
 #export_path = os.getcwd()
 
 hst_gerador = "Z:\\Hst"
+hst_gerador = "test_dataset\\gerador"
 hst_caldeira =  "Z:\\Hst"
 hst_destilaria =  "X:\\HST"
 hst_ete = "C:\\Users\\afons\\Desktop\\Github\\Indusoft_reports\\test_dataset\\ete"
@@ -33,7 +34,7 @@ hst_avulso = hst_gerador
 
 print(hst_caldeira)
 
-hst2txt_exe_path = "C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports\\HST2TXT.exe"
+hst2txt_exe_path = "HST2TXT.exe"
 
 data_hoje = datetime.today()
 data_ontem = data_hoje - timedelta(1)
