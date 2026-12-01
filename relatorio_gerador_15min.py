@@ -1,22 +1,15 @@
-import sys
 import os
-import pandas as pd
-import numpy as np
 import warnings
-warnings.filterwarnings('ignore')
+
+import pandas as pd
 
 from src.class_hst2txt import HST2TXT
 from src.class_indusoftData import Indusoft_data
-from src.funcoes import export_lists_csv, gerar_lista_datas
+from src.funcoes import gerar_lista_datas
 
-from entradas import main_path, export_path,hst_gerador, hst2txt_exe_path, data_importacao
+from entradas import export_path, hst_gerador, hst2txt_exe_path
 
-# Copy of input data from entradas.
-main_path = main_path
-export_path = export_path
-hst_gerador = hst_gerador
-hst2txt_exe_path = hst2txt_exe_path
-#data_importacao = data_importacao # dd-mm-yyyy
+warnings.filterwarnings('ignore')
 
 print("############################################")
 print("############ RELATORIO DIARIO ##############")
@@ -52,14 +45,33 @@ Dados_Gerador.set_labels(["K2Q1_PA","K3Q1_PA","K4Q1_PA","K5Q1_PA","K6Q1_PA","K7Q
 
 lista_data = gerar_lista_datas(data_inicial, data_final)
 
-demandas = []
+frames_15min = []
 for data_importacao in lista_data:
     if not Dados_Gerador.verifica_arquivos(data_importacao):
         continue
 
-    Maximos_do_dia = Dados_Gerador.get_database_max(data_importacao, False)
-    demandas.append([data_importacao, *Maximos_do_dia.tolist()])
+    df_15min = Dados_Gerador.get_dataframe_by_interval(
+        data_importacao,
+        Dados_Gerador.labels,
+        interval_minutes=15,
+        transpose_data=False,
+    )
 
+    if df_15min.empty:
+        continue
+
+    df_15min = df_15min.reset_index()
+    df_15min.columns = ['DATA_HORA', *Dados_Gerador.labels]
+    df_15min['DATA'] = df_15min['DATA_HORA'].dt.strftime('%d-%m-%Y')
+    frames_15min.append(df_15min[['DATA', *Dados_Gerador.labels]])
+
+if not frames_15min:
+    print('Nenhum dado encontrado para o período informado.')
+    Gerador.remove_work()
+    raise SystemExit
+
+relatorio = pd.concat(frames_15min, ignore_index=True)
+relatorio = relatorio.groupby('DATA', as_index=False)[Dados_Gerador.labels].max()
 
 # Export to CSV
 
@@ -68,13 +80,13 @@ campos = [
     'Caldeira (kva)', 'ETE (kva)', 'Fermentacao (kva)',
     'Secador (kva)', 'Destilaria (kva)', 'Industria (kva)'
 ]
-relatorio = pd.DataFrame(demandas, columns=campos)
+relatorio.columns = ['DATA', *campos[1:]]
 os.makedirs(export_path, exist_ok=True)
 relatorio.to_csv(
     os.path.join(export_path, 'relatorio.csv'),
     sep='\t',
     index=False,
-    decimal='.'
+    decimal=','
 )
 
 print("############################################")

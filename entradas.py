@@ -22,7 +22,7 @@ export_path = 'C:\\Users\\Usuario\\Documents\\GitHub\\Indusoft_reports\\exports'
 #export_path = os.getcwd()
 
 hst_gerador = "Z:\\Hst"
-hst_gerador = "test_dataset\\gerador"
+#hst_gerador = "test_dataset\\gerador"
 hst_caldeira =  "Z:\\Hst"
 hst_destilaria =  "X:\\HST"
 hst_ete = "C:\\Users\\afons\\Desktop\\Github\\Indusoft_reports\\test_dataset\\ete"
