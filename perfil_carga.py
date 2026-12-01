@@ -7,7 +7,9 @@ import tempfile
 import pandas as pd
 
 BASE = Path(__file__).resolve().parent
-TAGS = [f"K{i}Q1.PA" for i in range(1, 10)]
+TAGS_PA = [f"K{i}Q1.PA" for i in range(1, 10)]
+TAGS_PAP = [f"K{i}Q1.PAP" for i in range(1, 10)]
+TAGS = TAGS_PA + TAGS_PAP
 NOMES = ["Gerador diesel", "Turbogerador", "Energisa", "Caldeira",
          "ETE", "Fermentacao e torre", "Secador", "Destilaria", "Industria"]
 
@@ -21,7 +23,7 @@ def extrair(arquivo, exe, pasta):
     hdr, txt = saidas[".hdr"], saidas[".txt"]
     cab = pd.read_csv(hdr, names=["tag"], encoding="latin1")["tag"]
     tags = cab.iloc[1:].str.strip().str.replace("_", ".", regex=False).tolist()
-    # Leitura posicional: somente data, hora e as nove potencias.
+    # Leitura posicional: somente data, hora e as dezoito potencias.
     pos = {tag: i + 2 for i, tag in enumerate(tags)}
     cols = [0, 1] + [pos[t] for t in TAGS if t in pos]
     df = pd.read_csv(txt, sep="\t", header=None, usecols=sorted(cols),
@@ -80,8 +82,10 @@ def main():
     perfil = bruto.resample(regra).mean()
     contagem = bruto.resample(regra).count()
     saida.parent.mkdir(parents=True, exist_ok=True)
-    metadados = pd.DataFrame({"TAG": TAGS, "Medidor": NOMES,
-                              "Unidade": ["Confirmar no supervisório"] * 9})
+    metadados = pd.DataFrame({"TAG": TAGS, "Medidor": NOMES * 2,
+                              "Grandeza": ["Potencia ativa"] * 9 + ["Potencia aparente"] * 9,
+                              "Unidade esperada": ["kW"] * 9 + ["kVA"] * 9,
+                              "Validacao": ["Confirmar escala no supervisorio"] * 18})
     info = pd.DataFrame({"Parametro": ["Intervalo (min)", "Arquivos encontrados",
                           "Arquivos com erro", "Timestamps duplicados",
                           "Metodo", "Fuso horario"],
@@ -91,7 +95,10 @@ def main():
                           "Original do HST; sem ajuste automatico"]})
     with pd.ExcelWriter(saida, engine="openpyxl",
                         datetime_format="dd/mm/yyyy hh:mm:ss") as writer:
-        for nome, tabela in [("Perfil", perfil), ("Amostras", contagem)]:
+        for nome, tabela in [("Perfil_Ativa", perfil[TAGS_PA]),
+                             ("Perfil_Aparente", perfil[TAGS_PAP]),
+                             ("Amostras_Ativa", contagem[TAGS_PA]),
+                             ("Amostras_Aparente", contagem[TAGS_PAP])]:
             for k, inicio in enumerate(range(0, len(tabela), 1000000), 1):
                 aba = nome if k == 1 else f"{nome}_{k}"
                 tabela.iloc[inicio:inicio+1000000].to_excel(writer, sheet_name=aba)
